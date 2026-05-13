@@ -392,8 +392,10 @@ def clean_ocr_value(value: str) -> str:
     cleaned = re.sub(r"^[A-Za-z]{2,5}\s*[:：]\s*", "", cleaned)
     cleaned = re.sub(r"(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])", "", cleaned)
     cleaned = re.sub(r"(?<=[\u4e00-\u9fff])\s*([+])\s*(?=[\u4e00-\u9fff])", r"\1", cleaned)
+    cleaned = re.sub(r"\s*([、，。,.;；:：|])\s*", r"\1", cleaned)
+    cleaned = re.sub(r"(?<=\d)\s+(?=人\b)", "", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned)
-    cleaned = cleaned.rstrip("：。.,|_-/")
+    cleaned = cleaned.rstrip("：。.,，;；|、_-/")
     cleaned = cleaned.replace("签守笔", "签字笔")
     cleaned = cleaned.replace("联餐", "聚餐")
     cleaned = cleaned.replace("工", "1") if re.fullmatch(r"[A-Z]{2,}\d+工", cleaned) else cleaned

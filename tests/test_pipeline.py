@@ -393,6 +393,8 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(details_df.loc[2, "project"], "市内交通费")
             self.assertEqual(details_df.loc[2, "remark"], "上海地铁+出租车往返机场")
             self.assertEqual(details_df.loc[2, "category"], "交通")
+            self.assertIn(" | ", details_df.loc[0, "ocr_text"])
+            self.assertNotIn("\n", details_df.loc[0, "ocr_text"])
 
     def test_image_mode_splits_two_column_ocr_results_in_left_then_right_order(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -503,6 +505,8 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((ocr_df["layout_mode"] == "two_column").all())
             self.assertIn("layout_mode=two_column", run_log)
             self.assertIn("column_count=2", run_log)
+            self.assertEqual(details_df.loc[2, "remark"], "北京到上海出差")
+            self.assertEqual(details_df.loc[4, "remark"], "笔记本、签字笔、文件夹")
 
 
 if __name__ == "__main__":

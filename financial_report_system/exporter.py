@@ -68,20 +68,23 @@ def export_results(
     summary_df = pd.DataFrame([_daily_summary_to_row(summary) for summary in summaries], columns=SUMMARY_COLUMNS)
     duplicate_df = pd.DataFrame([_bill_record_to_row(record) for record in duplicates], columns=DETAIL_COLUMNS)
     error_df = pd.DataFrame([_error_to_row(error) for error in errors], columns=ERROR_COLUMNS)
+    details_csv_df = _prepare_csv_display_frame(details_df)
+    duplicate_csv_df = _prepare_csv_display_frame(duplicate_df)
+    error_csv_df = _prepare_csv_display_frame(error_df)
 
-    _write_csv(details_df, output_dir / "bill_details.csv")
+    _write_csv(details_csv_df, output_dir / "bill_details.csv")
     _write_excel(details_df, output_dir / "bill_details.xlsx", "bill_details")
     _write_csv(summary_df, output_dir / "daily_summary.csv")
     _write_excel(summary_df, output_dir / "daily_summary.xlsx", "daily_summary")
-    _write_csv(duplicate_df, output_dir / "duplicate_candidates.csv")
-    _write_csv(error_df, output_dir / "parse_errors.csv")
+    _write_csv(duplicate_csv_df, output_dir / "duplicate_candidates.csv")
+    _write_csv(error_csv_df, output_dir / "parse_errors.csv")
 
     if ocr_text_records:
         ocr_text_df = pd.DataFrame(
             [_ocr_text_record_to_row(record) for record in ocr_text_records],
             columns=OCR_TEXT_COLUMNS,
         )
-        _write_csv(ocr_text_df, output_dir / "ocr_texts.csv")
+        _write_csv(_prepare_csv_display_frame(ocr_text_df), output_dir / "ocr_texts.csv")
 
     (output_dir / "run_log.txt").write_text("\n".join(run_logs), encoding="utf-8")
 
@@ -93,6 +96,27 @@ def _write_csv(data_frame: pd.DataFrame, file_path: Path) -> None:
 def _write_excel(data_frame: pd.DataFrame, file_path: Path, sheet_name: str) -> None:
     with pd.ExcelWriter(file_path, engine="openpyxl") as writer:
         data_frame.to_excel(writer, sheet_name=sheet_name, index=False)
+
+
+def _prepare_csv_display_frame(data_frame: pd.DataFrame) -> pd.DataFrame:
+    csv_frame = data_frame.copy()
+    for column in csv_frame.columns:
+        if csv_frame[column].dtype == object:
+            csv_frame[column] = csv_frame[column].map(_normalize_csv_cell)
+    return csv_frame
+
+
+def _normalize_csv_cell(value):
+    if not isinstance(value, str):
+        return value
+
+    text = value.replace("\r\n", "\n").replace("\r", "\n")
+    text = text.replace("\n\n", "\n")
+    text = text.replace("\n", " | ")
+    text = text.replace("\t", " ")
+    text = " ".join(text.split())
+    text = text.replace(" | | ", " | ")
+    return text.strip()
 
 
 def _bill_record_to_row(record: BillRecord) -> dict:
