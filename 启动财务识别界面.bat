@@ -1,31 +1,31 @@
 @echo off
-setlocal
+setlocal EnableExtensions
 cd /d "%~dp0"
 
 where pythonw >nul 2>nul
 if not errorlevel 1 (
-    start "" pythonw "%~dp0launch_gui.pyw"
+    start "" pythonw "launch_gui.pyw"
     exit /b 0
 )
 
 where pyw >nul 2>nul
 if not errorlevel 1 (
-    start "" pyw "%~dp0launch_gui.pyw"
+    start "" pyw "launch_gui.pyw"
     exit /b 0
 )
 
 where python >nul 2>nul
 if not errorlevel 1 (
-    echo 正在使用 python 启动图形界面...
-    python "%~dp0launch_gui.py"
+    echo Starting GUI with python...
+    python "launch_gui.py"
     if errorlevel 1 (
         echo.
-        echo 图形界面启动失败，请检查上面的错误信息。
+        echo GUI failed to start. Check the error above or gui_launcher_error.log.
         pause
     )
     exit /b %errorlevel%
 )
 
-echo 未找到 Python 运行环境。
-echo 请先确认 python 或 pythonw 已安装并加入 PATH。
+echo Python was not found in PATH.
+echo Install Python and try again.
 pause
